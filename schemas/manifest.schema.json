@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CarryPage 1.0 manifest",
+  "$comment": "Structural constraints only. Also enforce the byte, grammar, path and graph checks in spec/manifest.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "work_id", "revision", "state", "resources"],
+  "properties": {
+    "format": {"const": "carrypage/1.0"},
+    "work_id": {"$ref": "#/$defs/id"},
+    "revision": {"$ref": "#/$defs/id"},
+    "parent": {"$ref": "#/$defs/id"},
+    "state": {"$ref": "#/$defs/state"},
+    "resources": {"type": "array", "maxItems": 1024, "items": {"$ref": "#/$defs/resource"}},
+    "extensions": {"type": "object"}
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+      "not": {"pattern": "^([Cc][Oo][Nn]|[Pp][Rr][Nn]|[Aa][Uu][Xx]|[Nn][Uu][Ll]|([Cc][Oo][Mm]|[Ll][Pp][Tt])[0-9])$"}
+    },
+    "ids": {"type": "array", "maxItems": 1024, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+    "text": {
+      "type": "string",
+      "pattern": "\\S",
+      "not": {"pattern": "[\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f-\\u009f\\u061c\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069]"}
+    },
+    "texts": {"type": "array", "maxItems": 1024, "items": {"$ref": "#/$defs/text"}},
+    "state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["goal", "done", "decisions", "constraints", "tasks", "coverage"],
+      "properties": {
+        "goal": {"$ref": "#/$defs/text"},
+        "done": {"$ref": "#/$defs/texts"},
+        "decisions": {"type": "array", "maxItems": 1024, "items": {"$ref": "#/$defs/decision"}},
+        "constraints": {"$ref": "#/$defs/texts"},
+        "tasks": {"type": "array", "maxItems": 1024, "items": {"$ref": "#/$defs/task"}},
+        "coverage": {"enum": ["full", "partial", "unknown"]}
+      }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "text", "source", "status"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "text": {"$ref": "#/$defs/text"},
+        "source": {"$ref": "#/$defs/text"},
+        "status": {"enum": ["confirmed", "proposed", "unverified", "superseded", "rejected", "expired"]},
+        "supersedes": {"$ref": "#/$defs/id"},
+        "conflicts": {"$ref": "#/$defs/ids"}
+      }
+    },
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "text", "requires"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "text": {"$ref": "#/$defs/text"},
+        "requires": {"$ref": "#/$defs/ids"},
+        "decisions": {"$ref": "#/$defs/ids"},
+        "capabilities": {"$ref": "#/$defs/ids"}
+      }
+    },
+    "key": {
+      "type": "string",
+      "maxLength": 240,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}(/[A-Za-z0-9][A-Za-z0-9._-]{0,63})*$",
+      "not": {"pattern": "\\.(/|$)|(^|/)([Cc][Oo][Nn]|[Pp][Rr][Nn]|[Aa][Uu][Xx]|[Nn][Uu][Ll]|([Cc][Oo][Mm]|[Ll][Pp][Tt])[0-9])([./]|$)"}
+    },
+    "resource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version", "media_type", "mode"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "version": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,127}$"},
+        "media_type": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9!#$&^_.+-]{0,126}/[A-Za-z0-9][A-Za-z0-9!#$&^_.+-]{0,126}$"},
+        "mode": {"enum": ["missing", "copy", "reference"]},
+        "bytes": {"type": "integer", "minimum": 0, "maximum": 1073741824},
+        "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "path": {"$ref": "#/$defs/key", "pattern": "^assets/"},
+        "ref": {"$ref": "#/$defs/key"}
+      },
+      "oneOf": [
+        {
+          "properties": {"mode": {"const": "missing"}, "path": false, "ref": false, "bytes": false, "sha256": false}
+        },
+        {
+          "properties": {"mode": {"const": "copy"}, "ref": false},
+          "required": ["path", "bytes", "sha256"]
+        },
+        {
+          "properties": {"mode": {"const": "reference"}, "path": false},
+          "required": ["ref", "bytes", "sha256"]
+        }
+      ]
+    }
+  }
+}

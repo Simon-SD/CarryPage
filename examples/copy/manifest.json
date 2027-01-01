@@ -1,0 +1,51 @@
+{
+  "format": "carrypage/1.0",
+  "work_id": "weekly-report",
+  "revision": "with-data",
+  "state": {
+    "goal": "准备两家门店的 2026-W51 周报",
+    "done": [
+      "确认统计口径"
+    ],
+    "decisions": [
+      {
+        "id": "metric",
+        "text": "净订单等于支付订单减退款订单",
+        "status": "confirmed",
+        "source": "用户明确确认"
+      }
+    ],
+    "constraints": [
+      "只使用门店汇总数据",
+      "不披露订单明细",
+      "缺数据时不估算"
+    ],
+    "tasks": [
+      {
+        "id": "outline",
+        "text": "拟定本周概况、门店对比、异常说明三部分提纲",
+        "requires": []
+      },
+      {
+        "id": "compute",
+        "text": "核算各店及全部门店的净订单",
+        "requires": [
+          "weekly"
+        ]
+      }
+    ],
+    "coverage": "full"
+  },
+  "resources": [
+    {
+      "id": "weekly",
+      "version": "2026-W51-approved",
+      "media_type": "text/csv",
+      "mode": "copy",
+      "path": "assets/weekly.csv",
+      "bytes": 57,
+      "sha256": "f75e3e4fd4777ba34e9ca21dad8d6e8a08da3d97c96b96617c86157a17d1cb30"
+    }
+  ],
+  "parent": "draft"
+}

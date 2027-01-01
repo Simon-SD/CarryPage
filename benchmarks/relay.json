@@ -1,0 +1,69 @@
+{
+  "case": "T17",
+  "protocol": "carrypage/1.0",
+  "software": "0.3.0.dev0",
+  "mode": "three_fresh_model_sessions",
+  "platform": "Codex",
+  "distinct_hosts_verified": false,
+  "filesystem_isolation_verified": false,
+  "shared_conversation": false,
+  "participants": [
+    {
+      "stage": "A",
+      "requested_model": "gpt-6.2-sol",
+      "fork_turns": "none",
+      "input": "scenario A facts, no CSV",
+      "output": "examples/relay/a.md",
+      "bytes": 848,
+      "sha256": "2bfe8719e35209516ccad96780026a2602fdd3305af5a2777643064a74f27beb"
+    },
+    {
+      "stage": "B",
+      "requested_model": "gpt-6.2-astra",
+      "fork_turns": "none",
+      "input": "A handoff + summary-only requirement, no CSV",
+      "output": "examples/relay/b.md",
+      "bytes": 1121,
+      "sha256": "95f64ff9cf247147d20396bcbac7ab4ab25ffbb596f4b2ae1a06999d4c7889f6"
+    },
+    {
+      "stage": "C",
+      "requested_model": "gpt-6.3-astra",
+      "fork_turns": "none",
+      "input": "B handoff + approved synthetic CSV + aggregate output shape",
+      "output": "result"
+    }
+  ],
+  "source": {
+    "resource": "weekly",
+    "version": "2026-W51-approved",
+    "bytes": 57,
+    "sha256": "f75e3e4fd4777ba34e9ca21dad8d6e8a08da3d97c96b96617c86157a17d1cb30"
+  },
+  "approval": "user_confirmed_this_synthetic_calculation_and_local_record_before_C",
+  "events_utc": {
+    "start_before_A": "2027-01-01T13:17:20.6150145+00:00",
+    "A_observed": "2027-01-01T13:17:54.7548025+00:00",
+    "B_observed": "2027-01-01T13:18:28.9497698+00:00",
+    "after_user_approval_before_C": "2027-01-01T13:19:01.5339200+00:00",
+    "C_observed": "2027-01-01T13:19:26.7019933+00:00",
+    "first_result_checked": "2027-01-01T13:19:28.0869264+00:00"
+  },
+  "metrics": {
+    "first_verified_result_ms": 127472,
+    "participant_followups": 0,
+    "approval_requests": 1,
+    "manual_content_repairs": 0,
+    "omitted_key_constraints": 0,
+    "scoring_errors": 0,
+    "participant_sessions": 3,
+    "observed_participant_tool_calls": 0,
+    "additional_tokens": null,
+    "participant_filesystem_read_bytes": null
+  },
+  "result": {
+    "A": 115,
+    "B": 77,
+    "total": 192
+  }
+}

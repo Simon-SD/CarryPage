@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CarryPage 1.0 结构化只读检查回执",
+  "type": "object",
+  "required": [
+    "work_id", "revision", "operation", "checker_version", "checked_at", "manifest_sha256",
+    "checks", "resources", "effective_decisions", "decision_conflicts", "continuation",
+    "ready", "blocked", "pending", "remedies", "next_request", "executed"
+  ],
+  "properties": {
+    "work_id": {"$ref": "#/$defs/id"},
+    "revision": {"$ref": "#/$defs/id"},
+    "operation": {"enum": ["inspect", "verify", "dry_run"]},
+    "checker_version": {"type": "string", "minLength": 1},
+    "checked_at": {"type": "string", "format": "date-time"},
+    "manifest_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "checks": {
+      "type": "object",
+      "required": ["structure", "origin", "semantics", "outcome"],
+      "properties": {
+        "structure": {"const": "passed"},
+        "origin": {"const": "unchecked"},
+        "semantics": {"const": "unchecked"},
+        "outcome": {"const": "unchecked"}
+      }
+    },
+    "resources": {
+      "type": "array", "maxItems": 1024,
+      "items": {
+        "type": "object",
+        "required": ["id", "version", "status"],
+        "properties": {
+          "id": {"$ref": "#/$defs/id"},
+          "version": {"$ref": "#/$defs/version"},
+          "status": {"enum": ["verified", "denied", "missing", "conflict", "unchecked"]}
+        }
+      }
+    },
+    "effective_decisions": {"$ref": "#/$defs/ids"},
+    "decision_conflicts": {
+      "type": "array", "maxItems": 4096,
+      "items": {
+        "type": "array", "minItems": 2, "maxItems": 2, "uniqueItems": true,
+        "items": {"$ref": "#/$defs/id"}
+      }
+    },
+    "continuation": {"enum": ["ready", "partial", "blocked", "unknown"]},
+    "ready": {"$ref": "#/$defs/ids"},
+    "blocked": {
+      "type": "array", "maxItems": 5120,
+      "items": {
+        "oneOf": [
+          {"$ref": "#/$defs/resourceBlock"},
+          {
+            "type": "object", "additionalProperties": false,
+            "required": ["task", "reason"],
+            "properties": {
+              "task": {"$ref": "#/$defs/id"},
+              "reason": {"const": "decision_conflict"},
+              "decision": {"$ref": "#/$defs/id"}
+            }
+          },
+          {
+            "type": "object", "additionalProperties": false,
+            "required": ["task", "reason", "decision"],
+            "properties": {
+              "task": {"$ref": "#/$defs/id"},
+              "reason": {"const": "decision_inactive"},
+              "decision": {"$ref": "#/$defs/id"}
+            }
+          }
+        ]
+      }
+    },
+    "pending": {
+      "type": "array", "maxItems": 4096,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object", "additionalProperties": false,
+            "required": ["task", "resource", "version", "reason"],
+            "properties": {
+              "task": {"$ref": "#/$defs/id"},
+              "resource": {"$ref": "#/$defs/id"},
+              "version": {"$ref": "#/$defs/version"},
+              "reason": {"const": "unchecked"}
+            }
+          },
+          {
+            "type": "object", "additionalProperties": false,
+            "required": ["task", "reason", "capability"],
+            "properties": {
+              "task": {"$ref": "#/$defs/id"},
+              "reason": {"const": "capability_unchecked"},
+              "capability": {"$ref": "#/$defs/id"}
+            }
+          }
+        ]
+      }
+    },
+    "remedies": {
+      "type": "object",
+      "propertyNames": {
+        "enum": ["missing", "denied", "conflict", "unchecked", "decision_conflict",
+                 "decision_inactive", "capability_unchecked"]
+      },
+      "additionalProperties": {"type": "string", "minLength": 1}
+    },
+    "next_request": {"type": "string"},
+    "executed": {"const": false}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"},
+    "ids": {
+      "type": "array", "maxItems": 1024, "uniqueItems": true,
+      "items": {"$ref": "#/$defs/id"}
+    },
+    "version": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,127}$"},
+    "resourceBlock": {
+      "type": "object", "additionalProperties": false,
+      "required": ["task", "resource", "version", "reason"],
+      "properties": {
+        "task": {"$ref": "#/$defs/id"},
+        "resource": {"$ref": "#/$defs/id"},
+        "version": {"$ref": "#/$defs/version"},
+        "reason": {"enum": ["missing", "denied", "conflict"]}
+      }
+    }
+  }
+}

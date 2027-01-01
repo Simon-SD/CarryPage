@@ -1,0 +1,6 @@
+*.py text eol=lf
+LICENSE text eol=lf
+*.json text eol=lf
+examples/**/HANDOFF.md text eol=lf
+examples/relay/*.md text eol=lf
+examples/copy/assets/weekly.csv -text
